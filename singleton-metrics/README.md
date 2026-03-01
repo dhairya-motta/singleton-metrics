@@ -59,3 +59,42 @@ Useful Demo Commands (after you fix it)
 Note
 This starter is intentionally broken. Some of these checks will "succeed" in breaking the singleton
 until you fix the implementation.
+
+---
+
+## After fixing
+
+- The singleton implementation uses a lazy holder idiom.
+- Reflection and serialization are guarded.
+- `MetricsLoader` now populates the same global instance.
+
+### Building & running
+
+```
+cd singleton-metrics/src
+javac com/example/metrics/*.java
+java com.example.metrics.App
+```
+
+You can also execute the validation programs:
+
+```
+java com.example.metrics.ConcurrencyCheck
+java com.example.metrics.ReflectionAttack
+java com.example.metrics.SerializationCheck
+```
+
+### Running tests (optional)
+
+If you have JUnit 5 on the classpath, compile and run the provided test:
+
+```
+javac -cp path/to/junit-platform-console-standalone.jar -d ../out \
+    com/example/metrics/*.java \
+    ../test/com/example/metrics/MetricsRegistryTest.java
+java -jar path/to/junit-platform-console-standalone.jar \
+    --class-path ../out --scan-class-path
+```
+
+The tests verify the singleton properties under normal, concurrent,
+reflection and serialization scenarios.

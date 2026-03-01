@@ -25,20 +25,25 @@ public class MetricsRegistry implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private static MetricsRegistry INSTANCE; // BROKEN: not volatile, not thread-safe
-    private final Map<String, Long> counters = new HashMap<>();
-
-    // BROKEN: should be private and should prevent second construction
-    public MetricsRegistry() {
-        // intentionally empty
+    // use holder idiom for lazy, thread-safe initialization
+    private static class Holder {
+        private static final MetricsRegistry INSTANCE = new MetricsRegistry();
     }
 
-    // BROKEN: racy lazy init; two threads can create two instances
-    public static MetricsRegistry getInstance() {
-        if (INSTANCE == null) {
-            INSTANCE = new MetricsRegistry();
+    private static volatile boolean instanceCreated = false; // used to block reflection
+
+    private final Map<String, Long> counters = new HashMap<>();
+
+    // private constructor prevents outside instantiation and blocks reflection
+    private MetricsRegistry() {
+        if (instanceCreated) {
+            throw new IllegalStateException("Instance already created");
         }
-        return INSTANCE;
+        instanceCreated = true;
+    }
+
+    public static MetricsRegistry getInstance() {
+        return Holder.INSTANCE;
     }
 
     public synchronized void setCount(String key, long value) {
@@ -57,5 +62,8 @@ public class MetricsRegistry implements Serializable {
         return Collections.unmodifiableMap(new HashMap<>(counters));
     }
 
-    // TODO: implement readResolve() to preserve singleton on deserialization
+    // ensure deserialization returns the same singleton instance
+    private Object readResolve() {
+        return getInstance();
+    }
 }
